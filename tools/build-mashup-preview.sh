@@ -28,6 +28,8 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+# shellcheck source=tools/preview-lib.sh
+. "$SCRIPT_DIR/preview-lib.sh"
 
 PLUGIN_DIR=""
 DEVICE="x"
@@ -206,7 +208,10 @@ if $SCREENSHOT; then
   if port_listening; then
     echo "Using the HTTP server already on port 8765 — it must be serving $BUILD_DIR."
   else
-    python -m http.server 8765 --bind 127.0.0.1 --directory "$BUILD_DIR" > /dev/null 2>&1 &
+    # Debian and Ubuntu install only `python3`; on Windows that name can be a Store stub.
+    PYTHON=python
+    command -v python > /dev/null || PYTHON=python3
+    "$PYTHON" -m http.server 8765 --bind 127.0.0.1 --directory "$BUILD_DIR" > /dev/null 2>&1 &
     SERVER_PID=$!
     trap '[[ -n "$SERVER_PID" ]] && kill "$SERVER_PID" 2>/dev/null' EXIT
     for _ in 1 2 3 4 5 6 7 8 9 10; do
@@ -249,7 +254,7 @@ if $SCREENSHOT; then
       rm -f "$render_png"
       for _ in 1 2 3; do
         playwright-cli close > /dev/null 2>&1 || true
-        playwright-cli open --browser=msedge "http://localhost:8765/${name}/mashup-${size}.html" > /dev/null 2>&1 || true
+        playwright-cli open --browser="$PREVIEW_BROWSER" "http://localhost:8765/${name}/mashup-${size}.html" > /dev/null 2>&1 || true
         playwright-cli resize "$viewport_w" "$viewport_h" > /dev/null 2>&1 || true
         sleep 3
         playwright-cli screenshot --filename="$render_png" > /dev/null 2>&1 || true
@@ -260,14 +265,7 @@ if $SCREENSHOT; then
         echo "Failed to capture ${name}/mashup-${size} after 3 attempts." >&2
         exit 1
       fi
-      if $ONEBIT; then
-        if command -v magick &>/dev/null; then
-          magick "$render_png" -colorspace Gray -threshold 60% -type Bilevel "$render_png"
-          echo "Converted to 1-bit (no dithering): $render_png"
-        else
-          echo "ImageMagick not found — skipping 1-bit conversion"
-        fi
-      fi
+      if $ONEBIT; then convert_to_1bit "$render_png"; fi
     done
   done
 fi

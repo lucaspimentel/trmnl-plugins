@@ -122,6 +122,9 @@ takes the same `--device`/`--orientation`/`--screenshot`/`--1bit`/`--output` fla
 in a cell defaults to the shape core would pick (wide -> `half_horizontal`, tall ->
 `half_vertical`, 1x1 -> `quadrant`, square -> `full`); override per cell with `--cell 2x2:quadrant`.
 
+Screenshots use Chrome on Linux and Edge elsewhere; set `PREVIEW_BROWSER` to override. That and the
+1-bit conversion live in `tools/preview-lib.sh`, shared by both scripts.
+
 `--screenshot` starts its own server on port 8765 and stops it again, so there is nothing to set
 up; it reuses one already listening there, which then has to be serving the same `_build/`.
 `build-preview.sh` still expects you to have started one. `ruby -run -e httpd` will not do — the

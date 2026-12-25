@@ -141,7 +141,7 @@ trmnlp serve          # preview at http://localhost:4567
 
 - **[setup-env.sh](./tools/setup-env.sh)** - One-shot dev environment setup (Ruby + trmnlp, .NET SDK, `.env`); idempotent, skip steps with `--skip-ruby` / `--skip-dotnet` / `--skip-node`
 - **[push-plugin.sh](./tools/push-plugin.sh)** - Lint a plugin and push it to TRMNL; defaults to the staging copy of the plugin, `--env prod` targets the production one, `--dry-run` prints the settings overrides without pushing, `--no-lint` skips the lint step
-- **[build-preview.sh](./tools/build-preview.sh)** - Build static HTML previews for all device variants (OG, X, X portrait) under `_build/{og,x,x-portrait}/`; `--screenshot` captures `render-<variant>-<layout>.png` via playwright-cli
+- **[build-preview.sh](./tools/build-preview.sh)** - Build static HTML previews for all device variants (OG, X, X portrait) under `_build/{og,x,x-portrait}/`; `--screenshot` captures `render-<variant>-<layout>.png` via playwright-cli, using Chrome on Linux and Edge elsewhere (`PREVIEW_BROWSER` overrides)
 - **[build-mashup-preview.sh](./tools/build-mashup-preview.sh)** - Wrap a built view in a Fluid Mashup cell (TRMNL X only) to see how it renders at a size no standalone layout has; `--cell 2x2` picks the cell size
 - **[sync-framework-docs.sh](./tools/sync-framework-docs.sh)** - Regenerate and vendor the TRMNL framework design-system docs into the `trmnl-dev` skill
 - **[Get-Trmnl-Image.ps1](./tools/Get-Trmnl-Image.ps1)** - Fetch current TRMNL screen image and display in Sixel format (black/white); saves timestamped PNG files

@@ -10,7 +10,8 @@
 #                          Only affects --screenshot.
 # --screenshot:           take screenshots of each variant × layout.
 #                          Requires playwright-cli and a running HTTP server on port 8765
-#                          serving <plugin-dir>/_build/.
+#                          serving <plugin-dir>/_build/. Uses Chrome on Linux and Edge elsewhere;
+#                          set PREVIEW_BROWSER to override.
 # --1bit:                 convert screenshots to 1-bit black/white (no dithering) using ImageMagick.
 #                          Only applies when --screenshot is also passed.
 # --output <dir>:         output directory for screenshots (default: <plugin-dir>).
@@ -21,6 +22,8 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+# shellcheck source=tools/preview-lib.sh
+. "$SCRIPT_DIR/preview-lib.sh"
 
 PLUGIN_DIR=""
 DEVICE="all"
@@ -177,21 +180,14 @@ if $SCREENSHOT; then
     local render_png="$SCREENSHOT_DIR/render-${variant}-${layout}.png"
 
     echo "Taking screenshot of ${variant}/${layout} (${viewport_w}x${viewport_h}) → $render_png"
-    playwright-cli open --browser=msedge "http://localhost:8765/${variant}/${layout}.html"
+    playwright-cli open --browser="$PREVIEW_BROWSER" "http://localhost:8765/${variant}/${layout}.html"
     playwright-cli resize "$viewport_w" "$viewport_h"
     sleep 3
     playwright-cli screenshot --filename="$render_png"
     playwright-cli close
     echo "Screenshot saved: $render_png"
 
-    if $ONEBIT; then
-      if command -v magick &>/dev/null; then
-        magick "$render_png" -colorspace Gray -threshold 60% -type Bilevel "$render_png"
-        echo "Converted to 1-bit (no dithering): $render_png"
-      else
-        echo "ImageMagick not found — skipping 1-bit conversion"
-      fi
-    fi
+    if $ONEBIT; then convert_to_1bit "$render_png"; fi
   }
 
   for variant in "${VARIANTS[@]}"; do
