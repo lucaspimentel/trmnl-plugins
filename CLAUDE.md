@@ -39,6 +39,8 @@ default PATH); each sources the env file and execs the real binary. They go ther
   exits 0, so read the end of the output rather than trusting the exit status.
 - The geo dataset goes to `~/.local/share/trmnl-plugins/geo.sqlite`, and the env file points
   `Geo__DatabasePath` at it unless that is already set, so `dotnet run` picks it up.
+- Entries in `.env.example` with no default stay commented out. A blank `KEY=` overrides a value
+  already in the environment when `.env` is sourced.
 - Environment variables are listed in `.env.example`; copy to `.env` (gitignored) and load with
   `set -a && source .env && set +a`. Secrets come from 1Password, not from a checked-in file.
 
