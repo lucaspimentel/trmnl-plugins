@@ -187,14 +187,19 @@ setup_node() {
     return 0
   fi
 
-  if [ "$(playwright-cli --version 2>/dev/null)" = "$PLAYWRIGHT_CLI_VERSION" ]; then
+  # The fallback prefix below may not be on PATH yet. Not exported here: pick_link_dir relies on
+  # PATH to tell which directories later shells can see.
+  if [ "$(PATH="$PATH:$HOME/.local/bin" playwright-cli --version 2>/dev/null)" = "$PLAYWRIGHT_CLI_VERSION" ]; then
     log "playwright-cli $PLAYWRIGHT_CLI_VERSION already installed"
   else
     log "Installing playwright-cli $PLAYWRIGHT_CLI_VERSION"
     local prefix
     prefix="$(npm prefix -g)" || return 1
     # A distro's Node has a root-owned global prefix.
-    [ -w "$prefix/lib/node_modules" ] || prefix="$HOME/.local"
+    if [ ! -w "$prefix/lib/node_modules" ]; then
+      prefix="$HOME/.local"
+      persist 'export PATH="$PATH:$HOME/.local/bin"'
+    fi
     npm install -g --prefix "$prefix" "@playwright/cli@$PLAYWRIGHT_CLI_VERSION" || return 1
   fi
 
@@ -236,6 +241,10 @@ setup_powershell() {
     log "Installing PowerShell $POWERSHELL_VERSION"
     dotnet tool install -g PowerShell --version "$POWERSHELL_VERSION" || return 1
     hash -r
+  fi
+
+  if [ -x "$HOME/.dotnet/tools/pwsh" ]; then
+    persist 'export PATH="$PATH:$HOME/.dotnet/tools"'
   fi
 
   # shellcheck disable=SC2016  # PowerShell variables, not shell ones

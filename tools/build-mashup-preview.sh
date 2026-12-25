@@ -200,17 +200,17 @@ if $SCREENSHOT; then
 
   # The pages pull the framework CSS and JS over https, so they have to be served
   # rather than opened from disk: playwright-cli refuses the file: protocol.
+  # Debian and Ubuntu install only `python3`; on Windows that name can be a Store stub.
+  PYTHON=python
+  command -v python > /dev/null || PYTHON=python3
   port_listening() {
-    python -c "import socket,sys; s=socket.socket(); s.settimeout(1); sys.exit(0 if s.connect_ex(('127.0.0.1',8765))==0 else 1)" 2>/dev/null
+    "$PYTHON" -c "import socket,sys; s=socket.socket(); s.settimeout(1); sys.exit(0 if s.connect_ex(('127.0.0.1',8765))==0 else 1)" 2>/dev/null
   }
 
   SERVER_PID=""
   if port_listening; then
     echo "Using the HTTP server already on port 8765 — it must be serving $BUILD_DIR."
   else
-    # Debian and Ubuntu install only `python3`; on Windows that name can be a Store stub.
-    PYTHON=python
-    command -v python > /dev/null || PYTHON=python3
     "$PYTHON" -m http.server 8765 --bind 127.0.0.1 --directory "$BUILD_DIR" > /dev/null 2>&1 &
     SERVER_PID=$!
     trap '[[ -n "$SERVER_PID" ]] && kill "$SERVER_PID" 2>/dev/null' EXIT
