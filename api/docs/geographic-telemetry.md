@@ -861,6 +861,9 @@ decompresses the asset and then verifies `sha256sum` against the SQLite file the
 opens. It is the only download in that image that is checksum-verified; the tracer tarball above it
 is piped straight into `tar` unverified.
 
+`tools/setup-env.sh` downloads the same asset for local development and pins its own copy of the URL
+and hash. Update `GEO_DATA_URL` and `GEO_DATA_SHA256` there too when publishing a new dataset.
+
 Leave `GEO_DATA_URL` empty and the image still runs: `Geo__DatabasePath` finds nothing, the null
 implementations are registered, every query goes to the vendor geocoder and no location is shown. A
 service that will not boot without a 100 MB download is a worse outage than one that shows no

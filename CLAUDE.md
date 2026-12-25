@@ -19,13 +19,14 @@ For TRMNL docs: https://docs.trmnl.com/go/llms.txt (append `.md` to any `docs.tr
 ## Environment Setup
 
 ```bash
-bash tools/setup-env.sh          # Ruby + trmnlp, .NET SDK, .env; skip steps with --skip-ruby/--skip-dotnet/--skip-node
+bash tools/setup-env.sh          # Ruby + trmnlp, .NET SDK, preview and lint tools, geo dataset, .env
+                                 # skip steps with --skip-{ruby,dotnet,node,lint-tools,geo}
 ```
 
 Idempotent, safe to re-run. It writes `~/.trmnl-plugins-env.sh` (locale, `rbenv init`, `DOTNET_ROOT`) and
 sources it from the **first line** of `~/.bashrc`, which covers interactive shells only. `bash -c`
 — how Claude Code and CI run commands — reads no startup file at all, so the script also drops
-wrappers for `ruby`, `gem`, `bundle`, `trmnlp` and `dotnet` into `~/.local/bin` (already on the
+wrappers for `ruby`, `gem`, `bundle`, `trmnlp`, `dotnet` and `pwsh` into `~/.local/bin` (already on the
 default PATH); each sources the env file and execs the real binary. They go there rather than
 `/usr/local/bin` so the container's own system-Ruby links are left alone.
 
@@ -34,6 +35,10 @@ default PATH); each sources the env file and execs the real binary. They go ther
 - **`trmnlp` needs a UTF-8 locale.** Under `C`/`POSIX`, Ruby reads templates as US-ASCII and
   `trmnlp lint` dies with `invalid byte sequence in US-ASCII` on the first non-ASCII character in a
   template — an environment problem that looks exactly like a broken template.
+- Ruby and .NET SDK failures are fatal. Any other failed step is listed at the end and the script
+  exits 0, so read the end of the output rather than trusting the exit status.
+- The geo dataset goes to `~/.local/share/trmnl-plugins/geo.sqlite`, and the env file points
+  `Geo__DatabasePath` at it unless that is already set, so `dotnet run` picks it up.
 - Environment variables are listed in `.env.example`; copy to `.env` (gitignored) and load with
   `set -a && source .env && set +a`. Secrets come from 1Password, not from a checked-in file.
 

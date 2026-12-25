@@ -74,12 +74,14 @@ plugins/<name>/
 ### Setup
 
 ```bash
-bash tools/setup-env.sh    # Ruby + trmnlp, .NET SDK, .env
+bash tools/setup-env.sh    # Ruby + trmnlp, .NET SDK, preview and lint tools, geo dataset, .env
 ```
 
-Idempotent and safe to re-run. Individual steps can be skipped with `--skip-ruby`, `--skip-dotnet`,
-or `--skip-node`. `trmnl_preview` needs Ruby 3.4 or newer and a UTF-8 locale. Environment variables
-are listed in `.env.example`; copy it to `.env` (gitignored) and fill in the values.
+For Debian and Ubuntu. Idempotent and safe to re-run. Individual steps can be skipped with
+`--skip-ruby`, `--skip-dotnet`, `--skip-node`, `--skip-lint-tools`, or `--skip-geo` (a 48 MB
+download, 117 MB on disk). `trmnl_preview` needs Ruby 3.4 or newer and a UTF-8 locale. Environment
+variables are listed in `.env.example`; copy it to `.env` (gitignored), then uncomment and fill in
+the ones you need.
 
 ### Static build preview
 
@@ -139,7 +141,7 @@ trmnlp serve          # preview at http://localhost:4567
 ```
 ## Tools
 
-- **[setup-env.sh](./tools/setup-env.sh)** - One-shot dev environment setup (Ruby + trmnlp, .NET SDK, `.env`); idempotent, skip steps with `--skip-ruby` / `--skip-dotnet` / `--skip-node`
+- **[setup-env.sh](./tools/setup-env.sh)** - One-shot dev environment setup for Debian/Ubuntu (Ruby + trmnlp, .NET SDK, playwright-cli, script linters, geo dataset, `.env`); idempotent, skip steps with `--skip-ruby` / `--skip-dotnet` / `--skip-node` / `--skip-lint-tools` / `--skip-geo`
 - **[push-plugin.sh](./tools/push-plugin.sh)** - Lint a plugin and push it to TRMNL; defaults to the staging copy of the plugin, `--env prod` targets the production one, `--dry-run` prints the settings overrides without pushing, `--no-lint` skips the lint step
 - **[build-preview.sh](./tools/build-preview.sh)** - Build static HTML previews for all device variants (OG, X, X portrait) under `_build/{og,x,x-portrait}/`; `--screenshot` captures `render-<variant>-<layout>.png` via playwright-cli, using Chrome on Linux and Edge elsewhere (`PREVIEW_BROWSER` overrides)
 - **[build-mashup-preview.sh](./tools/build-mashup-preview.sh)** - Wrap a built view in a Fluid Mashup cell (TRMNL X only) to see how it renders at a size no standalone layout has; `--cell 2x2` picks the cell size
