@@ -168,11 +168,17 @@ if $SCREENSHOT; then
         quadrant)        w=520;  h=390 ;;
       esac
     fi
+    # Portrait rotates the screen, not the slot: half_horizontal is still full width and half
+    # height, so its size is not the landscape one with the sides swapped.
     if [[ "$variant" == *-portrait ]]; then
-      echo "$h $w"
-    else
-      echo "$w $h"
+      case "$layout" in
+        full)            w=780; h=1040 ;;
+        half_horizontal) w=780; h=520 ;;
+        half_vertical)   w=390; h=1040 ;;
+        quadrant)        w=390; h=520 ;;
+      esac
     fi
+    echo "$w $h"
   }
 
   screenshot_layout() {
