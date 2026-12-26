@@ -119,6 +119,10 @@ for variant in "${VARIANTS[@]}"; do
       exit 1
     fi
     sed -i -E "s|<div class=\"(screen)?\">|<div class=\"${classes}\">|" "$variant_dir/$base"
+    # trmnlp declares no charset, so a browser guesses and shows "·" as "Â·".
+    if ! grep -qi '<meta charset' "$variant_dir/$base"; then
+      sed -i 's|<head>|<head><meta charset="utf-8">|' "$variant_dir/$base"
+    fi
   done
   echo "Wrapped: $name/"
 done
