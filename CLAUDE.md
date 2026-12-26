@@ -44,6 +44,16 @@ default PATH); each sources the env file and execs the real binary. They go ther
 - Environment variables are listed in `.env.example`; copy to `.env` (gitignored) and load with
   `set -a && source .env && set +a`. Secrets come from 1Password, not from a checked-in file.
 
+### Claude Code cloud environment
+
+- The environment's saved setup script only calls `tools/setup-env.sh`. Change the setup in the repo,
+  not in the environment settings.
+- `TRMNL_API_KEY` and `PIRATE_WEATHER_API_KEY` hold placeholders there, on purpose. The network proxy
+  adds the real keys to requests to `trmnl.com` and `api.pirateweather.net`, so a placeholder does not
+  mean a key is missing. Check with a read-only call such as `trmnlp list`.
+- The TRMNL key is the account's own, so it reaches the prod plugins as well as staging. Push to prod
+  only when asked.
+
 ## Deploy a Plugin
 
 ```bash
